@@ -1,0 +1,61 @@
+enum ProgramStatus {
+  PLANNED
+  OPENED
+  CLOSED
+  END
+}
+
+enum ProgramUnitCost {
+  vnd
+  usd
+}
+
+enum TicketStatus {
+  ORDERED
+  READY_TO_RESELL
+  PAYED
+}
+
+model Program {
+  id            String          @id @default(uuid())
+  name          String
+  description   String
+  unitPrice     String
+  unitCode      ProgramUnitCost @default(vnd)
+  ticketCount   Int
+  status        ProgramStatus   @default(PLANNED)
+  ticketPerUser Int             @default(2) @db.SmallInt
+  startOrderAt  DateTime
+  endOrderAt    DateTime
+  // Joined
+  tickets       Ticket[]        @relation("ProgramTicket")
+
+  createdAt DateTime  @default(now())
+  createdBy String?
+  updatedAt DateTime?
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@index([name])
+  @@map("program")
+}
+
+model Ticket {
+  id        String       @id @default(uuid())
+  programId String
+  userId    String
+  status    TicketStatus @default(ORDERED)
+  // Joined
+  program   Program      @relation("ProgramTicket", fields: [programId], references: [id])
+  user      User         @relation("UserTicket", fields: [userId], references: [id])
+
+  createdAt DateTime  @default(now())
+  createdBy String?
+  updatedAt DateTime?
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@map("ticket")
+}

@@ -1,0 +1,22 @@
+enum Role {
+  SYSTEM_ADMIN
+  ADMIN
+  USER
+}
+
+model User {
+  id       String @id @default(uuid())
+  fullName String
+
+  // Joined
+  tickets Ticket[] @relation("UserTicket")
+
+  createdAt DateTime  @default(now())
+  createdBy String?
+  updatedAt DateTime?
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@map("user")
+}
